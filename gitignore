@@ -1,0 +1,8 @@
+# build
+*.bin
+*.img
+*.com
+# log degli emulatori
+bochsout.txt
+*.log
+*.lock
