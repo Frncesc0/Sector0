@@ -89,6 +89,13 @@ jmp read
         xor bx, bx
         mov [buffer_index], bl
         call check_cmd
+	mov ah, 0x0E
+	mov al, 0x0D
+	int 0x10
+	mov al, 0x0A
+	int 0x10
+	mov si, strt
+	call print
         jmp read
 
 
@@ -158,12 +165,27 @@ check_cmd:                  ; confronta buffer con cmd_help
 .next:
     lodsb
     cmp al, [buffer + bx]
-    jne .done
+    jne .clear              ; se non è "help", prova "clear"
     inc bx
     or al, al               ; terminatore raggiunto?
     jnz .next
     mov si, help
     call print
+    jmp .done
+
+.clear:                     ; locale a check_cmd: confronta con cmd_clear
+    mov si, cmd_clear
+    xor bx, bx
+.next_clear:
+    lodsb
+    cmp al, [buffer + bx]
+    jne .done               ; non è nemmeno "clear", esce pulito
+    inc bx
+    or al, al               ; terminatore raggiunto?
+    jnz .next_clear
+    call clearscreen
+
+
 .done:
     popa
     ret
@@ -173,4 +195,5 @@ buffer_index: resb 1 ; riservato 1 byte per definire l'indice della posizione ne
 msg: db "prova stage 2!!!", 0
 strt: db "> ", 0
 cmd_help: db "help", 0
+cmd_clear: db "clear", 0
 help: db "hi, this is Sector0 help!", 0
